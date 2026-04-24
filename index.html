@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>My English Lesson — Animals & Have got</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6ec; --surface:#fff; --primary:#ff8773; --primary-dark:#f06954;
+  --accent:#7aabe8; --mint:#9fd5a5; --pink:#ffc1cc; --yellow:#ffd97a;
+  --text:#3d3955; --text-muted:#7a738d; --border:#f0e4d4;
+  --success:#4caf50; --error:#e74c3c;
+  --shadow:0 4px 12px rgba(61,57,85,.08); --shadow-lg:0 8px 24px rgba(61,57,85,.15);
+  --radius-sm:8px; --radius:16px; --radius-lg:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:contain;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none}
+button:disabled{cursor:not-allowed}
+h1,h2,h3,h4,p{margin:0}
+#app{display:flex; flex-direction:column; min-height:100vh; max-width:820px; margin:0 auto; padding:16px}
+header{display:flex; flex-direction:column; gap:10px; padding:8px 4px 12px}
+.progress{display:flex; gap:4px}
+.progress span{flex:1; height:6px; background:#e9dcc8; border-radius:3px; transition:background .3s}
+.progress span.done{background:var(--mint)}
+.progress span.current{background:var(--primary)}
+#stage-title{font-size:14px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px}
+main{flex:1; display:flex; flex-direction:column}
+#stage-host{flex:1; display:flex; flex-direction:column; background:var(--surface); border-radius:var(--radius-lg); padding:24px 20px; box-shadow:var(--shadow); min-height:440px}
+.stage-h{font-size:22px; font-weight:800; color:var(--text); margin-bottom:8px; text-align:center}
+.stage-sub{color:var(--text-muted); text-align:center; margin-bottom:20px; font-size:15px}
+footer{padding:16px 4px; display:flex; justify-content:flex-end}
+.next-btn{
+  background:var(--primary); color:#fff; font-weight:800; font-size:17px;
+  padding:14px 28px; border-radius:999px; box-shadow:var(--shadow-lg);
+  opacity:0; pointer-events:none; transform:translateY(8px);
+  transition:opacity .3s, transform .3s, background .15s;
+}
+.next-btn.visible{opacity:1; pointer-events:auto; transform:translateY(0)}
+.next-btn:hover:not(:disabled){background:var(--primary-dark)}
+.next-btn:active{transform:translateY(1px)}
+.primary-btn{
+  background:var(--primary); color:#fff; font-weight:700; font-size:16px;
+  padding:12px 22px; border-radius:999px; box-shadow:var(--shadow);
+}
+.primary-btn:hover{background:var(--primary-dark)}
+.ghost-btn{
+  background:transparent; color:var(--text); font-weight:700; font-size:15px;
+  padding:10px 18px; border-radius:999px; border:2px solid var(--border);
+}
+.ghost-btn:hover{background:var(--border)}
+.center-col{display:flex; flex-direction:column; align-items:center; gap:14px; flex:1; justify-content:center}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .35s}
+@keyframes fade-up{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+.fade-up{animation:fade-up .35s both}
+.mood-row{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+.mood-btn{
+  background:var(--surface); border:3px solid var(--border); border-radius:var(--radius-lg);
+  padding:20px 22px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  width:130px; transition:transform .2s, border-color .2s, background .2s;
+}
+.mood-btn .emoji{font-size:56px}
+.mood-btn .label{font-weight:700; color:var(--text)}
+.mood-btn:hover{transform:translateY(-3px)}
+.mood-btn.selected{border-color:var(--primary); background:#fff3ee; transform:translateY(-3px) scale(1.03)}
+.dialog{display:flex; flex-direction:column; gap:16px; padding:10px}
+.msg{display:flex; gap:10px; align-items:flex-end}
+.msg.right{flex-direction:row-reverse}
+.avatar{width:54px; height:54px; border-radius:50%; background:var(--pink); display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0; box-shadow:var(--shadow)}
+.msg.right .avatar{background:#cfe4ff}
+.bubble{
+  background:var(--pink); color:var(--text); padding:12px 16px; border-radius:18px;
+  max-width:75%; font-size:16px; line-height:1.45; box-shadow:var(--shadow);
+  border-bottom-left-radius:4px; position:relative; font-weight:600;
+}
+.msg.right .bubble{background:#cfe4ff; border-bottom-left-radius:18px; border-bottom-right-radius:4px}
+.name{font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:2px; text-transform:uppercase; letter-spacing:.5px}
+.flip-wrap{display:flex; flex-direction:column; align-items:center; gap:20px; flex:1; justify-content:center}
+.flip-counter{font-weight:700; color:var(--text-muted); font-size:14px}
+.flashcard{width:240px; height:300px; perspective:1000px; cursor:pointer}
+.flashcard-inner{position:relative; width:100%; height:100%; transition:transform .6s; transform-style:preserve-3d}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{position:absolute; inset:0; border-radius:var(--radius-lg); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-lg); backface-visibility:hidden; border:3px solid var(--border)}
+.flashcard-front{background:#fff; font-size:140px}
+.flashcard-back{background:linear-gradient(135deg,#ffd6c7,#ffc1cc); transform:rotateY(180deg); color:var(--text); font-size:42px; font-weight:800}
+.flip-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.ss-card{display:flex; flex-direction:column; align-items:center; gap:18px; flex:1; justify-content:center}
+.ss-emoji{font-size:120px}
+.ss-prompt{font-size:18px; font-weight:700; color:var(--text-muted)}
+.ss-options{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; width:100%; max-width:480px}
+.ss-opt{background:var(--surface); border:3px solid var(--border); border-radius:var(--radius); padding:16px; font-size:18px; font-weight:700; color:var(--text); transition:transform .15s, border-color .15s, background .15s}
+.ss-opt:hover:not(:disabled){border-color:var(--accent); transform:translateY(-2px)}
+.ss-opt.correct{background:#e6f5e6; border-color:var(--success); color:var(--success)}
+.ss-opt.wrong{background:#fde8e6; border-color:var(--error); color:var(--error)}
+.progress-mini{display:flex; gap:4px; justify-content:center; margin-bottom:8px}
+.progress-mini span{width:12px; height:12px; border-radius:50%; background:#e9dcc8; transition:background .2s}
+.progress-mini span.done{background:var(--mint)}
+.progress-mini span.current{background:var(--primary)}
+.sort-wrap{display:flex; flex-direction:column; gap:16px; flex:1}
+.tray{background:#fff7eb; border:3px dashed var(--border); border-radius:var(--radius); padding:16px; min-height:90px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center}
+.tray-label{color:var(--text-muted); font-weight:700; font-size:13px; margin-bottom:6px; text-align:center}
+.zones{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.zone{border:3px dashed var(--accent); border-radius:var(--radius); padding:12px; min-height:130px; display:flex; flex-direction:column; align-items:center; background:#eef5ff; transition:background .2s, border-color .2s}
+.zone.farm{border-color:var(--mint); background:#eefbe8}
+.zone.drag-over{background:#fff3ee; border-color:var(--primary)}
+.zone-title{font-weight:800; color:var(--text); margin-bottom:8px; font-size:16px}
+.zone-items{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; min-height:50px}
+.sort-item{font-size:42px; background:#fff; border-radius:14px; padding:4px 10px; box-shadow:var(--shadow); border:3px solid transparent; transition:transform .15s, border-color .15s; user-select:none; touch-action:none}
+.sort-item.selected{border-color:var(--primary); transform:scale(1.15); animation:pulse 1s infinite}
+.sort-item.locked{cursor:default}
+@keyframes pulse{0%,100%{box-shadow:var(--shadow),0 0 0 0 rgba(255,135,115,.4)}50%{box-shadow:var(--shadow),0 0 0 10px rgba(255,135,115,0)}}
+@keyframes celebrate{0%{transform:scale(1)}30%{transform:scale(1.2) rotate(5deg)}60%{transform:scale(.95) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+.celebrate{animation:celebrate .6s}
+.snake-wrap{display:flex; flex-direction:column; align-items:center; gap:12px; flex:1; justify-content:center}
+.snake-hud{display:flex; gap:16px; font-weight:700; color:var(--text)}
+.snake-hud span{background:var(--border); padding:6px 14px; border-radius:999px}
+.snake-canvas{background:#f3ebd7; border-radius:var(--radius); box-shadow:var(--shadow); max-width:100%; touch-action:none}
+.snake-ctrls{display:grid; grid-template-areas:'. up .' 'left . right' '. down .'; gap:8px; margin-top:8px}
+.snake-ctrls button{background:var(--surface); border:2px solid var(--border); border-radius:14px; width:56px; height:56px; font-size:22px; font-weight:700; color:var(--text)}
+.snake-ctrls button:hover{background:var(--border)}
+.snake-ctrls .up{grid-area:up} .snake-ctrls .down{grid-area:down}
+.snake-ctrls .left{grid-area:left} .snake-ctrls .right{grid-area:right}
+.audio-card{background:#eef5ff; border-radius:var(--radius); padding:20px; text-align:center; margin-bottom:18px}
+.play-big{background:var(--accent); color:#fff; font-size:24px; font-weight:800; padding:14px 28px; border-radius:999px; display:inline-flex; align-items:center; gap:10px; box-shadow:var(--shadow)}
+.play-big:hover{background:#5f90cf}
+.play-big.playing{background:var(--primary)}
+.scenes{display:flex; gap:16px; justify-content:center; flex-wrap:wrap}
+.scene{background:#fff; border:3px solid var(--border); border-radius:var(--radius); padding:22px 18px; font-size:44px; cursor:pointer; transition:all .2s}
+.scene:hover{border-color:var(--accent); transform:translateY(-2px)}
+.scene.correct{border-color:var(--success); background:#e6f5e6}
+.scene.wrong{border-color:var(--error); background:#fde8e6}
+.scene.disabled{pointer-events:none; opacity:.6}
+.detail-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px}
+@media (max-width:500px){.detail-grid{grid-template-columns:repeat(2,1fr)}}
+.detail-card{background:#fff; border:3px solid var(--border); border-radius:var(--radius); padding:12px 6px; text-align:center; cursor:pointer; transition:all .15s}
+.detail-card:hover{border-color:var(--accent)}
+.detail-card.selected{border-color:var(--accent); background:#eef5ff}
+.detail-card.correct{border-color:var(--success); background:#e6f5e6}
+.detail-card.missed{border-color:var(--yellow); background:#fff4d6; position:relative}
+.detail-card.missed::after{content:'missed'; position:absolute; top:4px; right:4px; font-size:10px; font-weight:700; color:#b18500; background:#fff; padding:1px 5px; border-radius:6px}
+.detail-card.wrong{border-color:var(--error); background:#fde8e6}
+.detail-emoji{font-size:38px; line-height:1}
+.detail-word{font-size:13px; font-weight:700; margin-top:4px}
+.chat-msg em{font-style:normal; font-weight:800; color:var(--primary-dark); background:#fff3ee; padding:2px 6px; border-radius:6px}
+.grammar-check{margin-top:20px; background:#fff7eb; border-radius:var(--radius); padding:18px; text-align:center}
+.gc-q{font-size:18px; font-weight:700; margin-bottom:12px}
+.gc-q b{background:#fff; padding:2px 14px; border-radius:6px; margin:0 4px; border:2px dashed var(--border); color:var(--text-muted)}
+.gc-opts{display:flex; gap:10px; justify-content:center}
+.gc-opt{background:#fff; border:3px solid var(--border); border-radius:14px; padding:10px 24px; font-size:18px; font-weight:800; color:var(--text); min-width:90px}
+.gc-opt.correct{background:#e6f5e6; border-color:var(--success); color:var(--success)}
+.gc-tip{margin-top:12px; font-weight:700; color:var(--success); font-size:15px}
+.sb-wrap{display:flex; flex-direction:column; align-items:center; gap:14px; flex:1; justify-content:center}
+.sb-emoji{font-size:96px}
+.sb-bar{min-height:56px; width:100%; max-width:520px; background:#fff7eb; border:3px dashed var(--border); border-radius:var(--radius); padding:8px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center}
+.sb-tiles{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:560px}
+.sb-tile{background:var(--surface); border:3px solid var(--border); border-radius:12px; padding:8px 16px; font-size:17px; font-weight:700; color:var(--text); transition:all .15s}
+.sb-tile:hover:not(.placed){background:var(--border)}
+.sb-tile.placed{opacity:.3; pointer-events:none}
+.sb-tile.decoy{background:#fde8e6; border-color:var(--error); color:var(--error)}
+.sb-tile.ok{background:#e6f5e6; border-color:var(--success); color:var(--success)}
+.sb-tile.bad{background:#fde8e6; border-color:var(--error); color:var(--error)}
+.rp-dialog{display:flex; flex-direction:column; gap:14px; padding:4px}
+.rp-row{display:flex; gap:10px; align-items:flex-start}
+.rp-row.student{flex-direction:row-reverse}
+.rp-row .role{font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px; letter-spacing:.5px}
+.rp-bubble{background:var(--pink); padding:12px 16px; border-radius:18px; max-width:78%; font-size:16px; line-height:1.55; box-shadow:var(--shadow); font-weight:600}
+.rp-row.student .rp-bubble{background:#cfe4ff}
+.gap{display:inline-block; border-bottom:3px solid var(--primary); padding:0 4px; min-width:60px; text-align:center; font-weight:800}
+.gap.revealed{border-bottom-color:var(--success); color:var(--success)}
+.basket-wrap{display:flex; flex-direction:column; align-items:center; gap:16px; flex:1}
+.basket{background:linear-gradient(135deg,#fff3ee,#ffe2d6); border-radius:var(--radius-lg); padding:18px; width:100%; max-width:560px; min-height:92px; display:flex; flex-direction:column; align-items:center; gap:8px; border:3px dashed var(--primary); position:relative}
+.basket-title{font-size:13px; font-weight:800; color:var(--primary-dark); text-transform:uppercase; letter-spacing:.5px}
+.basket-items{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; min-height:48px}
+.basket-chip{background:#fff; border-radius:999px; padding:4px 10px; font-weight:700; font-size:14px; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:4px}
+.basket-chip .count{background:var(--primary); color:#fff; border-radius:999px; padding:2px 8px; font-weight:800; font-size:12px}
+.basket-empty{color:var(--text-muted); font-style:italic; font-weight:700}
+.picker{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:100%; max-width:560px}
+@media (max-width:500px){.picker{grid-template-columns:repeat(2,1fr)}}
+.pick-card{background:#fff; border:3px solid var(--border); border-radius:var(--radius); padding:10px 6px; text-align:center; cursor:pointer; transition:all .15s; position:relative}
+.pick-card:hover{border-color:var(--accent)}
+.pick-card.selected{border-color:var(--primary); background:#fff3ee}
+.pick-card .count-badge{position:absolute; top:-6px; right:-6px; background:var(--primary); color:#fff; border-radius:999px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; box-shadow:var(--shadow)}
+.pick-emoji{font-size:38px}
+.pick-word{font-size:13px; font-weight:700; margin-top:2px}
+.wrap-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:520px; margin:0 auto}
+@media (max-width:420px){.wrap-grid{grid-template-columns:1fr}}
+.wrap-card{background:#fff; border:3px solid var(--border); border-radius:var(--radius); padding:16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all .15s}
+.wrap-card:hover{border-color:var(--accent)}
+.wrap-card.checked{border-color:var(--success); background:#e6f5e6}
+.wrap-card .emoji{font-size:34px}
+.wrap-card .word{font-weight:800; font-size:17px; flex:1}
+.wrap-card .check{width:28px; height:28px; border-radius:50%; border:3px solid var(--border); display:flex; align-items:center; justify-content:center; transition:all .15s; flex-shrink:0}
+.wrap-card.checked .check{background:var(--success); border-color:var(--success); color:#fff; font-size:16px}
+.wrap-final{text-align:center; margin-top:18px; font-size:22px; font-weight:800; color:var(--primary-dark)}
+.confetti{font-size:36px; margin-top:8px; animation:pop .6s}
+.toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px); background:var(--text); color:#fff; padding:12px 20px; border-radius:999px; font-weight:700; box-shadow:var(--shadow-lg); opacity:0; transition:all .3s; z-index:9999}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--error)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="progress" id="progress-bar"></div>
+    <h1 id="stage-title">Stage</h1>
+  </header>
+  <main><div id="stage-host"></div></main>
+  <footer><button class="next-btn" id="next-btn">Next →</button></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const VOCAB = [
+  { word:'cat',    emoji:'🐱', category:'pet'  },
+  { word:'dog',    emoji:'🐶', category:'pet'  },
+  { word:'rabbit', emoji:'🐰', category:'pet'  },
+  { word:'fish',   emoji:'🐟', category:'pet'  },
+  { word:'bird',   emoji:'🐦', category:'pet'  },
+  { word:'horse',  emoji:'🐴', category:'farm' },
+  { word:'cow',    emoji:'🐄', category:'farm' },
+  { word:'pig',    emoji:'🐷', category:'farm' },
+];
+const findV = w => VOCAB.find(v => v.word===w);
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const shuffle = a => { const r=[...a]; for (let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; };
+const el = (t,c,h) => { const e=document.createElement(t); if (c) e.className=c; if (h!=null) e.innerHTML=h; return e; };
+let _voices = [];
+function loadVoices(){ _voices = window.speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text, rate=1){
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-GB'; u.rate=rate; u.pitch=1.05;
+  const gb = _voices.find(v => v.lang==='en-GB') || _voices.find(v => v.lang.startsWith('en-GB')) || _voices.find(v => v.lang.startsWith('en'));
+  if (gb) u.voice = gb;
+  window.speechSynthesis.speak(u);
+  return u;
+}
+function toast(msg, kind){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(kind?' '+kind:''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast';},1600); }
+const state = { stage: 0 };
+function unlockNext(){ $('#next-btn').classList.add('visible'); }
+function lockNext(){ $('#next-btn').classList.remove('visible'); }
+function nextStage(){ window.speechSynthesis && window.speechSynthesis.cancel(); if (state.stage < STAGES.length-1){ state.stage++; renderStage(); } }
+function renderProgress(){ const bar=$('#progress-bar'); bar.innerHTML=''; STAGES.forEach((_,i)=>{ const s=el('span'); if (i<state.stage) s.classList.add('done'); else if (i===state.stage) s.classList.add('current'); bar.appendChild(s); }); }
+function renderStage(){ lockNext(); renderProgress(); const s=STAGES[state.stage]; $('#stage-title').textContent=s.title; const host=$('#stage-host'); host.innerHTML=''; host.classList.add('fade-up'); setTimeout(()=>host.classList.remove('fade-up'),400); s.render(host); }
+function stage_mood(host){
+  const moods = [{emoji:'😢',phrase:"I'm sad."},{emoji:'😐',phrase:"I'm fine."},{emoji:'😄',phrase:"I'm happy."}];
+  host.appendChild(el('h2','stage-h','How are you today?'));
+  host.appendChild(el('p','stage-sub','Pick a face that feels like you 🙂'));
+  const row=el('div','mood-row');
+  moods.forEach(m=>{ const b=el('button','mood-btn'); b.innerHTML=`<span class="emoji">${m.emoji}</span><span class="label">${m.phrase}</span>`; b.onclick=()=>{$$('.mood-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); speak(m.phrase); unlockNext();}; row.appendChild(b); });
+  host.appendChild(el('div','center-col')).appendChild(row);
+}
+function stage_leadin(host){
+  host.appendChild(el('h2','stage-h','Charlie & Lucy at the farm'));
+  host.appendChild(el('p','stage-sub','Listen and read the conversation 🐾'));
+  const lines=[
+    {who:'charlie',name:'Charlie',avatar:'👦',text:'Look, Lucy! I have got a dog! 🐶'},
+    {who:'lucy',name:'Lucy',avatar:'👧',text:"Lovely! I've got a rabbit. 🐰"},
+    {who:'charlie',name:'Charlie',avatar:'👦',text:'Have you got a cat?'},
+    {who:'lucy',name:'Lucy',avatar:'👧',text:'Yes, I have! I love animals.'},
+  ];
+  const d=el('div','dialog'); host.appendChild(d);
+  let i=0;
+  const tick=()=>{ if (i>=lines.length){ unlockNext(); return; } const l=lines[i++]; const row=el('div','msg fade-up '+(l.who==='lucy'?'right':'')); row.innerHTML=`<div class="avatar">${l.avatar}</div><div><div class="name">${l.name}</div><div class="bubble">${l.text}</div></div>`; d.appendChild(row); speak(l.text); setTimeout(tick,2200); };
+  tick(); unlockNext();
+}
+function stage_flash(host){
+  host.appendChild(el('h2','stage-h','Meet the animals'));
+  host.appendChild(el('p','stage-sub','Tap the card to flip it 🔄'));
+  const wrap=el('div','flip-wrap'); host.appendChild(wrap);
+  const counter=el('div','flip-counter','Word 1 of '+VOCAB.length); wrap.appendChild(counter);
+  const card=el('div','flashcard'); card.innerHTML=`<div class="flashcard-inner"><div class="flashcard-face flashcard-front"></div><div class="flashcard-face flashcard-back"></div></div>`; wrap.appendChild(card);
+  const actions=el('div','flip-actions'); wrap.appendChild(actions);
+  const nextWordBtn=el('button','primary-btn','Next word →'); actions.appendChild(nextWordBtn);
+  const seq=[...VOCAB]; let i=0; const flipped=new Set();
+  const render=()=>{ const v=seq[i]; card.querySelector('.flashcard-front').textContent=v.emoji; card.querySelector('.flashcard-back').textContent=v.word; card.classList.remove('flipped'); counter.textContent=`Word ${i+1} of ${seq.length}`; };
+  card.onclick=()=>{ if (!card.classList.contains('flipped')){ card.classList.add('flipped'); flipped.add(i); speak(seq[i].word); if (flipped.size>=seq.length) unlockNext(); } };
+  nextWordBtn.onclick=()=>{ i=(i+1)%seq.length; render(); };
+  render();
+}
+function stage_vocab1(host){
+  host.appendChild(el('h2','stage-h','What is it?'));
+  host.appendChild(el('p','stage-sub','Tap the correct word 🐾'));
+  const mini=el('div','progress-mini'); host.appendChild(mini); VOCAB.forEach(()=>mini.appendChild(el('span')));
+  const card=el('div','ss-card'); host.appendChild(card);
+  const emojiEl=el('div','ss-emoji'); card.appendChild(emojiEl);
+  const prompt=el('div','ss-prompt','Tap the word:'); card.appendChild(prompt);
+  const opts=el('div','ss-options'); card.appendChild(opts);
+  const seq=shuffle(VOCAB); let i=0;
+  const render=()=>{
+    $$('.progress-mini span').forEach((s,k)=>{ s.classList.toggle('done',k<i); s.classList.toggle('current',k===i); });
+    const v=seq[i]; emojiEl.textContent=v.emoji; opts.innerHTML='';
+    const distract=shuffle(VOCAB.filter(x=>x.word!==v.word)).slice(0,2);
+    const choices=shuffle([v,...distract]);
+    choices.forEach(c=>{ const b=el('button','ss-opt',c.word); b.onclick=()=>{ if (c.word===v.word){ b.classList.add('correct'); speak(v.word); toast('Well done! ✨','success'); [...opts.querySelectorAll('button')].forEach(x=>x.disabled=true); setTimeout(()=>{ i++; if (i>=seq.length){ emojiEl.textContent='🎉'; prompt.textContent="Excellent! All done."; opts.innerHTML=''; unlockNext(); } else render(); },800); } else { b.classList.add('wrong','shake'); setTimeout(()=>b.classList.remove('wrong','shake'),500); } }; opts.appendChild(b); });
+  };
+  render();
+}
+function stage_sort(host){
+  host.appendChild(el('h2','stage-h','Sort the animals'));
+  host.appendChild(el('p','stage-sub','Tap an animal, then tap a zone 👆'));
+  const wrap=el('div','sort-wrap'); host.appendChild(wrap);
+  wrap.appendChild(el('div','tray-label','TRAY'));
+  const tray=el('div','tray'); wrap.appendChild(tray);
+  const zones=el('div','zones'); wrap.appendChild(zones);
+  const petZone=el('div','zone'); petZone.innerHTML=`<div class="zone-title">🏠 Pets</div><div class="zone-items"></div>`;
+  const farmZone=el('div','zone farm'); farmZone.innerHTML=`<div class="zone-title">🚜 Farm</div><div class="zone-items"></div>`;
+  zones.appendChild(petZone); zones.appendChild(farmZone);
+  shuffle(VOCAB).forEach(v=>{ const s=el('div','sort-item',v.emoji); s.dataset.word=v.word; tray.appendChild(s); });
+  let selected=null;
+  tray.onclick=e=>{ const t=e.target.closest('.sort-item'); if (!t || t.classList.contains('locked')) return; $$('.sort-item').forEach(x=>x.classList.remove('selected')); if (selected===t){ selected=null; return; } selected=t; t.classList.add('selected'); };
+  const tryDrop=(zoneEl,wantedCat)=>{ if (!selected){ toast('Tap an animal first 👆'); return; } const v=findV(selected.dataset.word); if (v.category===wantedCat){ selected.classList.remove('selected'); selected.classList.add('locked','celebrate'); zoneEl.querySelector('.zone-items').appendChild(selected); speak(v.word); selected=null; if (tray.querySelectorAll('.sort-item').length===0){ toast('Brilliant sorting! 🎉','success'); unlockNext(); } } else { selected.classList.add('shake'); setTimeout(()=>selected && selected.classList.remove('shake'),500); toast('Try the other zone 😊','error'); } };
+  petZone.onclick=()=>tryDrop(petZone,'pet');
+  farmZone.onclick=()=>tryDrop(farmZone,'farm');
+}
+function stage_snake(host){
+  host.appendChild(el('h2','stage-h','Snake — Animal Hunt'));
+  host.appendChild(el('p','stage-sub','Eat 5 animals to finish 🐍'));
+  const wrap=el('div','snake-wrap'); host.appendChild(wrap);
+  const hud=el('div','snake-hud'); hud.innerHTML=`<span id="snk-score">Score: 0 / 5</span><span id="snk-status">Ready</span>`; wrap.appendChild(hud);
+  const canvas=el('canvas','snake-canvas'); const GRID=16,SIZE=24; canvas.width=GRID*SIZE; canvas.height=GRID*SIZE; wrap.appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  const ctrls=el('div','snake-ctrls'); ctrls.innerHTML=`<button class="up">↑</button><button class="left">←</button><button class="right">→</button><button class="down">↓</button>`; wrap.appendChild(ctrls);
+  const tryAgain=el('button','ghost-btn','Try again'); tryAgain.style.display='none'; wrap.appendChild(tryAgain);
+  let snake,dir,nextDir,food,score,timer,alive;
+  function reset(){ snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}]; dir={x:1,y:0}; nextDir=dir; food=spawnFood(); score=0; alive=true; $('#snk-score').textContent='Score: 0 / 5'; $('#snk-status').textContent='Go!'; tryAgain.style.display='none'; clearInterval(timer); timer=setInterval(tick,160); }
+  function spawnFood(){ let p; do{ p={x:Math.floor(Math.random()*GRID),y:Math.floor(Math.random()*GRID)}; } while (snake.some(s=>s.x===p.x&&s.y===p.y)); p.emoji=VOCAB[Math.floor(Math.random()*VOCAB.length)].emoji; p.word=VOCAB.find(v=>v.emoji===p.emoji).word; return p; }
+  function tick(){ if (!alive) return; dir=nextDir; const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y}; if (head.x<0||head.x>=GRID||head.y<0||head.y>=GRID||snake.some(s=>s.x===head.x&&s.y===head.y)){ gameOver(); return; } snake.unshift(head); if (head.x===food.x&&head.y===food.y){ score++; $('#snk-score').textContent=`Score: ${score} / 5`; speak(food.word); food=spawnFood(); if (score>=5){ win(); return; } } else snake.pop(); draw(); }
+  function draw(){ ctx.fillStyle='#f3ebd7'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle='rgba(0,0,0,.05)'; for (let x=0;x<GRID;x++) for (let y=0;y<GRID;y++) ctx.fillRect(x*SIZE+SIZE/2-1,y*SIZE+SIZE/2-1,2,2); ctx.font=`${SIZE-2}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(food.emoji,food.x*SIZE+SIZE/2,food.y*SIZE+SIZE/2); snake.forEach((s,i)=>{ ctx.fillStyle=i===0?'#f06954':'#ff8773'; const r=6,x=s.x*SIZE+2,y=s.y*SIZE+2,w=SIZE-4,h=SIZE-4; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill(); if (i===0){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+w-6,y+6,3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(x+w-5,y+6,1.5,0,Math.PI*2); ctx.fill(); } }); }
+  function gameOver(){ alive=false; clearInterval(timer); $('#snk-status').textContent='Oops! Try again.'; tryAgain.style.display=''; }
+  function win(){ alive=false; clearInterval(timer); $('#snk-status').textContent='Amazing! 🎉'; toast('Well done! 🐍','success'); unlockNext(); }
+  const setDir=d=>{ if (!alive) return; if (d.x===-dir.x&&d.y===-dir.y) return; nextDir=d; };
+  ctrls.querySelector('.up').onclick=()=>setDir({x:0,y:-1});
+  ctrls.querySelector('.down').onclick=()=>setDir({x:0,y:1});
+  ctrls.querySelector('.left').onclick=()=>setDir({x:-1,y:0});
+  ctrls.querySelector('.right').onclick=()=>setDir({x:1,y:0});
+  const onKey=e=>{ if (e.key==='ArrowUp') setDir({x:0,y:-1}); if (e.key==='ArrowDown') setDir({x:0,y:1}); if (e.key==='ArrowLeft') setDir({x:-1,y:0}); if (e.key==='ArrowRight') setDir({x:1,y:0}); };
+  document.addEventListener('keydown',onKey);
+  let sx=0,sy=0;
+  canvas.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+  canvas.addEventListener('touchend',e=>{ const t=e.changedTouches[0]; const dx=t.clientX-sx,dy=t.clientY-sy; if (Math.abs(dx)>Math.abs(dy)){ if (dx>20) setDir({x:1,y:0}); else if (dx<-20) setDir({x:-1,y:0}); } else { if (dy>20) setDir({x:0,y:1}); else if (dy<-20) setDir({x:0,y:-1}); } });
+  tryAgain.onclick=reset;
+  reset();
+}
+function stage_gist(host){
+  host.appendChild(el('h2','stage-h','What do you hear?'));
+  host.appendChild(el('p','stage-sub','Listen, then pick the correct scene 👂'));
+  const ac=el('div','audio-card'); host.appendChild(ac);
+  const playBtn=el('button','play-big','▶ Play audio'); ac.appendChild(playBtn);
+  const script='At the farm, there is a big cow, a pink pig, and a brown horse.';
+  playBtn.onclick=()=>{ playBtn.classList.add('playing'); playBtn.textContent='🔊 Playing…'; const u=speak(script,.95); if (u) u.onend=()=>{ playBtn.classList.remove('playing'); playBtn.textContent='▶ Play again'; }; };
+  const scenes=el('div','scenes'); host.appendChild(scenes);
+  const sceneA=el('button','scene','🐄🐷🐴'); const sceneB=el('button','scene','🐱🐶🐰');
+  scenes.appendChild(sceneA); scenes.appendChild(sceneB);
+  let done=false;
+  const click=(btn,correct)=>{ if (done) return; done=true; btn.classList.add(correct?'correct':'wrong'); sceneA.classList.add('correct'); sceneA.classList.add('disabled'); sceneB.classList.add('disabled'); if (correct){ toast('Yes! 🐄🐷🐴','success'); speak('Yes, the farm animals.'); } else { toast('Listen again — farm animals!','error'); speak('The correct scene is the farm animals.'); } unlockNext(); };
+  sceneA.onclick=()=>click(sceneA,true);
+  sceneB.onclick=()=>click(sceneB,false);
+  setTimeout(()=>playBtn.click(),300);
+}
+function stage_detail(host){
+  host.appendChild(el('h2','stage-h','Select all you hear'));
+  host.appendChild(el('p','stage-sub','Listen carefully and tap each animal you hear 🎧'));
+  const ac=el('div','audio-card'); host.appendChild(ac);
+  const play=el('button','play-big','▶ Play audio'); ac.appendChild(play);
+  const script='I have got a cat. I have got a rabbit. I have got a bird. I have got a fish too!';
+  const answer=new Set(['cat','rabbit','bird','fish']);
+  play.onclick=()=>{ play.classList.add('playing'); play.textContent='🔊 Playing…'; const u=speak(script,.9); if (u) u.onend=()=>{ play.classList.remove('playing'); play.textContent='▶ Play again'; }; };
+  const grid=el('div','detail-grid'); host.appendChild(grid);
+  const selected=new Set();
+  VOCAB.forEach(v=>{ const c=el('div','detail-card'); c.innerHTML=`<div class="detail-emoji">${v.emoji}</div><div class="detail-word">${v.word}</div>`; c.onclick=()=>{ if (c.classList.contains('correct')||c.classList.contains('wrong')||c.classList.contains('missed')) return; c.classList.toggle('selected'); if (selected.has(v.word)) selected.delete(v.word); else selected.add(v.word); }; grid.appendChild(c); });
+  const btnWrap=el('div','center-col'); btnWrap.style.flex='0'; host.appendChild(btnWrap);
+  const check=el('button','primary-btn','Check ✓'); btnWrap.appendChild(check);
+  check.onclick=()=>{ $$('.detail-card').forEach((c,i)=>{ const v=VOCAB[i]; c.classList.remove('selected'); if (answer.has(v.word)&&selected.has(v.word)) c.classList.add('correct'); else if (answer.has(v.word)&&!selected.has(v.word)) c.classList.add('missed'); else if (!answer.has(v.word)&&selected.has(v.word)) c.classList.add('wrong'); c.style.pointerEvents='none'; }); check.style.display='none'; toast("Let's see your answers!",'success'); unlockNext(); };
+  setTimeout(()=>play.click(),300);
+}
+function stage_grchat(host){
+  host.appendChild(el('h2','stage-h','Grammar chat'));
+  host.appendChild(el('p','stage-sub','Read the chat. Notice the highlighted words ✨'));
+  const lines=[
+    {who:'charlie',name:'Charlie',avatar:'👦',text:"Hi Lucy! I <em>have got</em> a new pet. It's a dog! 🐶"},
+    {who:'lucy',name:'Lucy',avatar:'👧',text:"Brilliant! I <em>haven't got</em> a dog, but I <em>have got</em> a cat. 🐱"},
+    {who:'charlie',name:'Charlie',avatar:'👦',text:"<em>Have you got</em> a rabbit?"},
+    {who:'lucy',name:'Lucy',avatar:'👧',text:"No, I <em>haven't</em>. My brother <em>has got</em> a rabbit. 🐰"},
+  ];
+  const chat=el('div','dialog'); host.appendChild(chat);
+  let i=0;
+  (function tick(){
+    if (i>=lines.length){
+      const gc=el('div','grammar-check chat-msg fade-up');
+      gc.innerHTML=`<div class="gc-q">My sister <b>___</b> got a bird 🐦.</div><div class="gc-opts"><button class="gc-opt" data-a="have">have</button><button class="gc-opt" data-a="has">has</button></div><div class="gc-tip" style="display:none">✅ He / She / It → <b>HAS got</b></div>`;
+      host.appendChild(gc);
+      gc.querySelectorAll('.gc-opt').forEach(b=>{ b.onclick=()=>{ if (b.dataset.a==='has'){ b.classList.add('correct'); speak('My sister has got a bird.'); gc.querySelector('.gc-tip').style.display='block'; gc.querySelectorAll('.gc-opt').forEach(x=>x.disabled=true); unlockNext(); } else { b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); } }; });
+      return;
+    }
+    const l=lines[i++]; const row=el('div','msg fade-up chat-msg '+(l.who==='lucy'?'right':''));
+    row.innerHTML=`<div class="avatar">${l.avatar}</div><div><div class="name">${l.name}</div><div class="bubble">${l.text}</div></div>`;
+    chat.appendChild(row); speak(row.querySelector('.bubble').textContent); setTimeout(tick,2400);
+  })();
+}
+function stage_gr1(host){
+  host.appendChild(el('h2','stage-h','have or has?'));
+  host.appendChild(el('p','stage-sub','Tap the correct word 💪'));
+  const items=[
+    {subj:'I',w:'have',sent:'I ___ got a cat.',emoji:'🐱',read:'I have got a cat.'},
+    {subj:'She',w:'has',sent:'She ___ got a dog.',emoji:'🐶',read:'She has got a dog.'},
+    {subj:'He',w:'has',sent:'He ___ got a horse.',emoji:'🐴',read:'He has got a horse.'},
+    {subj:'We',w:'have',sent:'We ___ got a rabbit.',emoji:'🐰',read:'We have got a rabbit.'},
+    {subj:'They',w:'have',sent:'They ___ got birds.',emoji:'🐦',read:'They have got birds.'},
+    {subj:'The boy',w:'has',sent:'The boy ___ got a pig.',emoji:'🐷',read:'The boy has got a pig.'},
+  ];
+  const mini=el('div','progress-mini'); items.forEach(()=>mini.appendChild(el('span'))); host.appendChild(mini);
+  const card=el('div','ss-card'); host.appendChild(card);
+  const emojiEl=el('div','ss-emoji'); card.appendChild(emojiEl);
+  const sent=el('div','ss-prompt'); card.appendChild(sent);
+  const opts=el('div','ss-options'); opts.style.maxWidth='320px'; card.appendChild(opts);
+  let i=0;
+  const render=()=>{ $$('.progress-mini span').forEach((s,k)=>{ s.classList.toggle('done',k<i); s.classList.toggle('current',k===i); }); const it=items[i]; emojiEl.textContent=it.emoji; sent.innerHTML=it.sent.replace('___','<b style="color:var(--primary-dark)">___</b>'); opts.innerHTML=''; ['have','has'].forEach(w=>{ const b=el('button','ss-opt',w); b.onclick=()=>{ if (w===it.w){ b.classList.add('correct'); speak(it.read); toast('Great! 🌟','success'); [...opts.children].forEach(x=>x.disabled=true); setTimeout(()=>{ i++; if (i>=items.length){ emojiEl.textContent='🏆'; sent.textContent='Fantastic! You did it.'; opts.innerHTML=''; unlockNext(); } else render(); },800); } else { b.classList.add('wrong','shake'); setTimeout(()=>b.classList.remove('wrong','shake'),500); } }; opts.appendChild(b); }); };
+  render();
+}
+function stage_sb(host){
+  host.appendChild(el('h2','stage-h','Build the sentence'));
+  host.appendChild(el('p','stage-sub','Tap the words in order. Skip the red tile ❌'));
+  const items=[
+    {emoji:'🐶',tokens:['I','have','got','a','dog'],decoy:'has'},
+    {emoji:'🐱',tokens:['I','have','got','a','cat'],decoy:'is'},
+    {emoji:'🐰',tokens:['She','has','got','a','rabbit'],decoy:'have'},
+    {emoji:'🐴',tokens:['He','has','got','a','horse'],decoy:'am'},
+    {emoji:'🐷',tokens:['We','have','got','a','pig'],decoy:'has'},
+  ];
+  const mini=el('div','progress-mini'); items.forEach(()=>mini.appendChild(el('span'))); host.appendChild(mini);
+  const wrap=el('div','sb-wrap'); host.appendChild(wrap);
+  const emojiEl=el('div','sb-emoji'); wrap.appendChild(emojiEl);
+  const bar=el('div','sb-bar'); wrap.appendChild(bar);
+  const tiles=el('div','sb-tiles'); wrap.appendChild(tiles);
+  const actions=el('div','flip-actions'); wrap.appendChild(actions);
+  const checkBtn=el('button','primary-btn','Check ✓'); actions.appendChild(checkBtn);
+  const resetBtn=el('button','ghost-btn','Reset'); actions.appendChild(resetBtn);
+  let i=0,built=[];
+  const render=()=>{ $$('.progress-mini span').forEach((s,k)=>{ s.classList.toggle('done',k<i); s.classList.toggle('current',k===i); }); const it=items[i]; emojiEl.textContent=it.emoji; built=[]; bar.innerHTML='<span style="color:var(--text-muted); font-weight:700">Tap words →</span>'; tiles.innerHTML=''; const pool=shuffle([...it.tokens,it.decoy]); pool.forEach(tok=>{ const t=el('button','sb-tile'+(tok===it.decoy?' decoy':''),tok+(tok===it.decoy?' ✗':'')); t.dataset.tok=tok; t.onclick=()=>{ if (t.classList.contains('placed')) return; if (tok===it.decoy){ t.classList.add('shake'); setTimeout(()=>t.classList.remove('shake'),500); toast('That one is wrong — skip it!','error'); return; } t.classList.add('placed'); built.push(tok); if (bar.firstElementChild && bar.firstElementChild.tagName==='SPAN'&&bar.firstElementChild.style.color) bar.innerHTML=''; const chip=el('span','sb-tile ok',tok); bar.appendChild(chip); }; tiles.appendChild(t); }); };
+  resetBtn.onclick=render;
+  checkBtn.onclick=()=>{ const it=items[i]; const ok=built.length===it.tokens.length && built.every((w,k)=>w===it.tokens[k]); if (ok){ speak(it.tokens.join(' ')); toast('Perfect! ⭐','success'); [...tiles.children].forEach(x=>x.classList.add('placed')); setTimeout(()=>{ i++; if (i>=items.length){ emojiEl.textContent='🌟'; bar.innerHTML=''; tiles.innerHTML='<div class="stage-sub" style="margin:0">Well done! You built them all.</div>'; actions.style.display='none'; unlockNext(); } else render(); },900); } else { toast('Check the word order 🔎','error'); [...bar.children].forEach(x=>x.classList.add('shake')); setTimeout(()=>[...bar.children].forEach(x=>x.classList.remove('shake')),500); } };
+  render();
+}
+function stage_rp(host){
+  host.appendChild(el('h2','stage-h','At the pet shop 🛍'));
+  host.appendChild(el('p','stage-sub','Read your lines. Tap "Show answers" when ready.'));
+  const d=el('div','rp-dialog'); host.appendChild(d);
+  const rows=[
+    {who:'teacher',name:'Charlie',avatar:'👦',html:'Hello! <em>Have you got</em> a pet?',answers:null},
+    {who:'student',name:'You',avatar:'🧒',html:'Yes, I <span class="gap" data-a="have">___</span> got a <span class="gap" data-a="dog">___</span>.',answers:['have','dog']},
+    {who:'teacher',name:'Charlie',avatar:'👦',html:'Wow! And <em>have you got</em> a cat?',answers:null},
+    {who:'student',name:'You',avatar:'🧒',html:'No, I <span class="gap" data-a="haven\'t">___</span>. But my friend <span class="gap" data-a="has">___</span> got a cat 🐱.',answers:["haven't",'has']},
+    {who:'teacher',name:'Charlie',avatar:'👦',html:'Have you got a horse? 🐴',answers:null},
+    {who:'student',name:'You',avatar:'🧒',html:'No, I <span class="gap" data-a="haven\'t">___</span> got a horse. I <span class="gap" data-a="have">___</span> got a rabbit! 🐰',answers:["haven't",'have']},
+  ];
+  rows.forEach(r=>{ const row=el('div','rp-row '+(r.who==='student'?'student':'')); row.innerHTML=`<div class="avatar">${r.avatar}</div><div><div class="role">${r.name}</div><div class="rp-bubble">${r.html}</div></div>`; d.appendChild(row); });
+  const actions=el('div','flip-actions'); host.appendChild(actions);
+  const showBtn=el('button','primary-btn','👁 Show answers'); actions.appendChild(showBtn);
+  const readBtn=el('button','ghost-btn','🔊 Read dialogue'); actions.appendChild(readBtn);
+  showBtn.onclick=()=>{ $$('.gap').forEach(g=>{ g.textContent=g.dataset.a; g.classList.add('revealed'); }); };
+  readBtn.onclick=()=>{ const txt=rows.map(r=>{ let h=r.html.replace(/<[^>]+>/g,''); if (r.answers){ let ai=0; h=h.replace(/___/g,()=>r.answers[ai++]||''); } return h; }).join(' '); speak(txt,.9); };
+  unlockNext();
+}
+function stage_basket(host){
+  host.appendChild(el('h2','stage-h','My animal home 🏡'));
+  host.appendChild(el('p','stage-sub','Tap animals to add them. Tap the speaker to hear your sentence!'));
+  const wrap=el('div','basket-wrap'); host.appendChild(wrap);
+  const basket=el('div','basket'); basket.innerHTML=`<div class="basket-title">🏡 My Home has…</div><div class="basket-items"></div>`; wrap.appendChild(basket);
+  const picker=el('div','picker'); wrap.appendChild(picker);
+  const counts={};
+  const numWord=n=>({1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'})[n]||String(n);
+  const update=()=>{ const items=basket.querySelector('.basket-items'); items.innerHTML=''; const entries=Object.entries(counts).filter(([,n])=>n>0); if (!entries.length){ items.innerHTML='<span class="basket-empty">no animals yet…</span>'; return; } entries.forEach(([w,n])=>{ const v=findV(w); const chip=el('span','basket-chip',`${v.emoji} ${v.word}${n>1?'s':''} <span class="count">${n}</span>`); items.appendChild(chip); }); };
+  VOCAB.forEach(v=>{ const c=el('button','pick-card'); c.innerHTML=`<div class="pick-emoji">${v.emoji}</div><div class="pick-word">${v.word}</div>`; c.onclick=()=>{ counts[v.word]=(counts[v.word]||0)+1; c.classList.add('selected','pop'); setTimeout(()=>c.classList.remove('pop'),350); let badge=c.querySelector('.count-badge'); if (!badge){ badge=el('span','count-badge'); c.appendChild(badge); } badge.textContent=counts[v.word]; update(); }; c.oncontextmenu=e=>{ e.preventDefault(); if (counts[v.word]){ counts[v.word]--; if (counts[v.word]===0) delete counts[v.word]; const badge=c.querySelector('.count-badge'); if (counts[v.word]) badge.textContent=counts[v.word]; else { if (badge) badge.remove(); c.classList.remove('selected'); } update(); } }; picker.appendChild(c); });
+  update();
+  const actions=el('div','flip-actions'); host.appendChild(actions);
+  const sayBtn=el('button','primary-btn',"🔊 What's in my home?"); actions.appendChild(sayBtn);
+  const clearBtn=el('button','ghost-btn','Clear'); actions.appendChild(clearBtn);
+  sayBtn.onclick=()=>{ const entries=Object.entries(counts).filter(([,n])=>n>0); if (!entries.length){ toast('Pick some animals first! 🐾'); return; } const parts=entries.map(([w,n])=>{ const v=findV(w); const word=n===1?`one ${v.word}`:`${numWord(n)} ${v.word}s`; const verb=n===1?'there is':'there are'; return `${verb} ${word}`; }); const sentence='In my home, '+parts.join(', and ')+'.'; speak(sentence,.95); toast('Listen! 🔊','success'); unlockNext(); };
+  clearBtn.onclick=()=>{ Object.keys(counts).forEach(k=>delete counts[k]); $$('.pick-card').forEach(c=>{ c.classList.remove('selected'); const b=c.querySelector('.count-badge'); if (b) b.remove(); }); update(); };
+}
+function stage_wrap(host){
+  host.appendChild(el('h2','stage-h','🎉 Well done!'));
+  host.appendChild(el('p','stage-sub','Tick the words you know. You did a brilliant job today!'));
+  const four=shuffle(VOCAB).slice(0,4);
+  const grid=el('div','wrap-grid'); host.appendChild(grid);
+  four.forEach(v=>{ const c=el('div','wrap-card'); c.innerHTML=`<div class="emoji">${v.emoji}</div><div class="word">${v.word}</div><div class="check">✓</div>`; c.onclick=()=>{ c.classList.toggle('checked'); if (c.classList.contains('checked')) speak(v.word); }; grid.appendChild(c); });
+  host.appendChild(el('div','wrap-final','Amazing lesson! ⭐'));
+  host.appendChild(el('div','confetti','🎊 🎈 🎉 🐾 🏆'));
+  const nb=$('#next-btn'); nb.textContent='Finish 🏁';
+  nb.onclick=()=>{ toast('Goodbye! See you next time 👋','success'); nb.disabled=true; setTimeout(()=>{ state.stage=0; nb.disabled=false; nb.textContent='Next →'; nb.onclick=nextStage; renderStage(); },1200); };
+  unlockNext();
+}
+const STAGES=[
+  {title:'Stage 1 · Warm-up',render:stage_mood},
+  {title:'Stage 2 · Lead-in',render:stage_leadin},
+  {title:'Stage 3 · Vocab presentation',render:stage_flash},
+  {title:'Stage 4 · Vocab practice (easy)',render:stage_vocab1},
+  {title:'Stage 5 · Vocab practice (hard)',render:stage_sort},
+  {title:'Stage 6 · Game',render:stage_snake},
+  {title:'Stage 7 · Listening for gist',render:stage_gist},
+  {title:'Stage 8 · Listening for detail',render:stage_detail},
+  {title:'Stage 9 · Grammar presentation',render:stage_grchat},
+  {title:'Stage 10 · Grammar practice (easy)',render:stage_gr1},
+  {title:'Stage 11 · Grammar practice (hard)',render:stage_sb},
+  {title:'Stage 12 · Speaking (role play)',render:stage_rp},
+  {title:'Stage 13 · Production',render:stage_basket},
+  {title:'Stage 14 · Wrap-up',render:stage_wrap},
+];
+document.addEventListener('DOMContentLoaded',()=>{
+  $('#next-btn').onclick=nextStage;
+  renderStage();
+  const prime=()=>{ try{ speak(' '); }catch(e){} document.removeEventListener('click',prime); document.removeEventListener('touchstart',prime); };
+  document.addEventListener('click',prime,{once:true});
+  document.addEventListener('touchstart',prime,{once:true});
+});
+</script>
+</body>
+</html>
